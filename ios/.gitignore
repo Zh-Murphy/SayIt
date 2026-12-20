@@ -1,0 +1,11 @@
+Build/
+Keyboard/Rime/
+Dictionary/
+*.xcodeproj/
+*.mobileprovision
+*.p8
+*.userdb*
+*.pcm
+*.m4a
+*.pair
+*.sqlite*

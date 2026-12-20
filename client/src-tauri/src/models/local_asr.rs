@@ -90,7 +90,7 @@ pub async fn local_transcribe_raw(request: tauri::ipc::Request<'_>) -> Result<Lo
     transcribe_samples(samples, meta.model_id, meta.language, meta.accelerator, meta.gpu_device, meta.hotwords).await
 }
 
-async fn transcribe_samples(
+pub(crate) async fn transcribe_samples(
     samples: Vec<f32>,
     model_id: String,
     language: Option<String>,

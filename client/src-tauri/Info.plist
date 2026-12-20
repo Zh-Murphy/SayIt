@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>NSLocalNetworkUsageDescription</key><string>仅与已配对的 iPhone 通信，处理语音并同步文字与词库。</string>
+  <key>NSBonjourServices</key><array><string>_sayitvoice._tcp</string></array>
   <!-- 打包时由 Tauri 合并进生成的 Info.plist（仅 macOS）。 -->
   <key>NSMicrophoneUsageDescription</key>
   <string>SayIt 需要使用麦克风来录下你说的话并转成文字。SayIt needs the microphone to turn your speech into text.</string>

@@ -101,6 +101,11 @@ export function startLearning() {
   })
   void rebuild()
 }
+export function learnedTerms(){
+  if(!state.enabled)return []
+  const excluded=new Set(state.excluded)
+  return state.words.map(x=>x.word).filter(x=>!excluded.has(x))
+}
 export function learningStatus() {
   return { enabled: state.enabled, excluded: state.excluded }
 }
@@ -158,15 +163,16 @@ export function promptTerms(manual: string[], learned: string[], confirmed: Pair
 }
 export async function recognitionWords(manual: string[] = [],scene:string[]=[]) {
   try {
-    const [pairs, rules] = await Promise.all([
+    const [pairs, rules, mobile] = await Promise.all([
       getSetting(learningKey, []),
       getSetting<TextReplacementRule[]>('textReplacements', []),
+      getSetting<string[]>('iphone.personal', []),
     ])
     const excluded = new Set(state.excluded)
     const extra = state.enabled ? state.words.filter((w) => !excluded.has(w.word)).map((w) => w.word) : []
     const confirmed = readPairs(pairs)
     const edits = state.enabled ? activeCorrections(confirmed, rules, state.excluded) : []
-    return promptTerms(manual, extra, [...confirmed, ...edits], rules,scene.filter(w=>!excluded.has(w)))
+    return promptTerms([...(Array.isArray(mobile)?mobile:[]), ...manual], extra, [...confirmed, ...edits], rules,scene.filter(w=>!excluded.has(w)))
   } catch {
     return promptTerms(manual, [], [], [],scene)
   }

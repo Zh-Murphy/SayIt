@@ -21,7 +21,7 @@ export default function About(){
                 SayIt Local
               </h2>
               <p className="text-sm text-muted-foreground">{t('about.tagline')}</p>
-          <p className="mt-4 text-sm text-muted-foreground">v11 ({currentVersion}) · Murphy · AGPL-3.0</p>
+          <p className="mt-4 text-sm text-muted-foreground">v13 ({currentVersion}) · Murphy · AGPL-3.0</p>
           <p className="mt-2 text-sm text-muted-foreground">github.com/Zh-Murphy/SayIt<br />Upstream · crosswk/SayIt 0.2.7 · Liu Qianglong &amp; Claude</p>
           </div></div>
 

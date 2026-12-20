@@ -287,6 +287,7 @@
   "settings.app.autoLaunchMac": "登录时自动启动",
   "settings.app.autoLaunchDesc": "系统启动时自动运行 SayIt",
   "settings.app.autoLaunchDescMac": "登录这台 Mac 时自动在后台运行 SayIt",
+  "settingsNav.phone": "iPhone 联动",
   "settingsNav.general": "设置",
   "settingsNav.appearance": "外观",
   "settingsNav.personalization": "使用统计",

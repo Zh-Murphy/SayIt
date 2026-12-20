@@ -1,4 +1,5 @@
 ﻿import { startWebviewKeyboardFallback } from './services/webviewKeyboardFallback'
+import {startPhone} from './services/phone'
 import React from 'react'
 import {startEditLearning} from './services/editLearning'
 import {startLearning} from './services/learning'
@@ -23,6 +24,7 @@ async function bootstrap() {
   await initLocaleDefaults(language)
   await initProviderFromStore()
   startLearning()
+  void startPhone().catch(()=>{})
   void startEditLearning()
   void startWebviewKeyboardFallback()
   ReactDOM.createRoot(document.getElementById('root')!).render(

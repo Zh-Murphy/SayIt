@@ -1,3 +1,4 @@
+mod phone;
 use rusqlite::{params, Connection, Result as SqlResult};
 use serde_json::Value;
 use std::fs;

@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod phone;
 mod native_mic;
 mod error_protocol;
 mod locale;
@@ -278,6 +279,7 @@ fn main() {
         .manage(context_detector)
 
         .setup(move |app| {
+            phone::setup(app.handle());
             // macOS：登录时要不要启动只由「登录时自动启动」决定，不让系统的「重新登录时重新打开窗口」
             // 把 SayIt 当普通应用不带参数地拉起来（那样主窗口会在登录后弹出来，见 appkit.rs）。
             #[cfg(target_os = "macos")]
@@ -432,6 +434,10 @@ fn main() {
             models::registry::open_model_folder,
             models::registry::get_models_dir,
             models::registry::set_models_dir,
+            phone::phone_status,
+            phone::phone_rules,
+            phone::phone_formatted,
+            phone::apple_replacements,
             models::local_asr::local_transcribe,
             models::local_asr::legacy_models_reclaimed_bytes,
             models::gguf_asr::gguf_asr_diagnostics,

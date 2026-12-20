@@ -1,110 +1,48 @@
-# SayIt Local · 在 Mac 上说话打字
+# 声笺 1.4.2 · iPhone 键盘版源码归档
 
-**回微信、写邮件、问 AI，想说的话太长，懒得一个字一个字敲？按一下快捷键，直接说。再按一下，文字就会粘到你选的地方。**
+在 iPhone 上用雾凇拼音打字、听写，或让同一局域网内配对的 Mac 识别语音。手机也能单独转写。这个分支保存了 **声笺 1.4.2 和 SayIt Local v13 的开发源码**，包含自定义键盘。后续的纯听写工程和跨应用输入实验未收录。
 
-你可以先说，快说完了再点开聊天框。说错了两个字？选中它们，重新说这两个字就行。
+[使用与构建说明](ios/README.md) · [许可证](LICENSE) · [上游及第三方声明](NOTICE.md) · [Mac 正式发行记录](https://github.com/Zh-Murphy/SayIt/releases)
 
-**免费，不用注册。** 装好就能断网听写。声音在你的 Mac 上转成文字，不用发给我们。
+## 和上游相比改了什么
 
-**[下载 SayIt Local v11](https://github.com/Zh-Murphy/SayIt/releases/download/v11/SayIt-Local-macOS-Universal-v11.dmg)**　·　[这次改了什么](#这次改了什么)　·　[源码和旧版本](https://github.com/Zh-Murphy/SayIt/releases)
+- **iPhone** 新增离线听写、历史、个人热词、文本替换、快捷短语和配对。键盘使用 Rime 引擎和雾凇全拼，支持导入已有的用户词库快照。
+- **Mac** 支持 Intel 和 Apple 芯片。录音结束时确定输入位置，提供选区替换、只转写、补粘贴、本机学习和按应用调整词表。配对入口在「设置 → iPhone 联动」。
+- **本地处理** 移除原版的账号、官方云端转写和使用统计流程。日常离线听写无需向项目维护者提交语音或文字。
 
-macOS 14 或更新版本。Intel 和 M 系列 Mac 下载同一个安装包。
+## 数据会去哪里
 
-由 **Murphy** 在 [原版 SayIt](https://github.com/crosswk/SayIt) 的基础上独立开发和维护。
+单独使用手机时，转写和历史保存在本机。键盘听写需要按使用说明配置完全访问和麦克风。拼音词库通过用户选定的文件夹导入，保留原文件。
 
-## 第一次用，先试着说一句
+**配对会同步已有记录。** 配对后，手机与 Mac 会在局域网加密传输听写文字和词库数据，包含个人热词、学习词、替换规则和快捷短语。Mac 的历史编辑和删除也会同步到手机。启用「连接时优先用 Mac 识别」还会把当次录音发给配对的 Mac。关掉此项仍会同步文字与词库。要完全独立使用，请勿配对。
 
-1. 打开下载的文件，把 **SayIt Local** 拖到“应用程序”里，双击打开。
-2. 允许使用“麦克风”和“辅助功能”。前者让它听到你说话，后者让它帮你按粘贴键。
-3. 在设置里给“免提”选一组顺手的快捷键。按一下，说“明天下午三点开会”。
-4. 点进备忘录，再按一次快捷键。等文字出现，看看是不是你想说的那句话。
+首次构建会从外部站点下载依赖、通用词典和模型。可选模型下载和 Apple 开发签名也需要联网。归档未加入个人录音、历史、用户词库、配对凭据、签名或设备配置。仓库原有的测试音频用于离线检查。
 
-已经装了旧版？先备份重要记录，退出旧版再替换。这个安装包还没经过苹果公证，Mac 可能会拦住它。请先确认下载来源。换版本后，系统也可能再问一次权限。
+## 构建
 
-## 这几件事可以少打很多字
+需要 macOS、Xcode 和 iOS SDK、CMake、Python 3.11 或更高版本。目标是 iOS 17 或更高版本的 iPhone。克隆时指定此分支，以免下载到仅含 Mac 发布代码的主分支。
 
-| 你想做什么 | 怎么做 |
-| --- | --- |
-| 把“周三”改成“周五” | 选中“周三”，按快捷键说“周五”。改几个字时，软件会尽量少加标点。 |
-| 每天给客户回同一段话 | 在“词典 → 快捷短语”里存好回复，给它起名“发货时间”。下次单独说“发货时间”，整段话就出来了。 |
-| 先记下来，等会儿再贴 | 录音时按 **⌃⌘V**（Control + Command + V）。找到要写字的地方，再按一次就能贴上。按住不会一直贴。 |
-| 找回刚才没贴上的话 | 先在设置里打开“历史记录”。以后哪怕没点进输入框，也能在历史里找到识别出来的字。 |
-| 少写错人名和专用词 | 在“词典”里加上正确写法。也可以打开“本机学习”，从过去的听写或自己导入的文件里找常用词。 |
-| 聊天和写代码时用不同的词 | 在“词典 → 语境”里分开填。软件会根据你在用的窗口选词，选错了也能手动换。 |
-
-普通听写用的是安装包自带的 SenseVoice Small。如果想让软件听的时候就参考你的词表，去“语音引擎”下载并选用 Fun-ASR Nano。下载时需要联网。
-
-## 这次改了什么
-
-**v11 改的是这件事。明明能按 ⌘V 粘贴，为什么说完话却没出字？**
-
-以前，微信、浏览器或画布有时没告诉 Mac 光标在哪儿。SayIt 以为这里不能写字，就没按粘贴键。
-
-现在，只要能确认还是你停录时选的窗口，即使看不到光标，SayIt 也会试着粘贴一次。给文件改名时也可以试试。你手动补粘贴时，用的是按下补粘贴快捷键那一刻的窗口。
-
-- **还是没出字？** 先点一下要写字的地方，再按 ⌃⌘V。画布本身如果不接受文字，先建一个文本框。
-- **为什么有时会停下来？** 发现是密码框、窗口切走了、选中的字变了，或认不出原来的窗口时，SayIt 会停下，避免贴错。
-- **等文字出现再切聊天。** 有些软件只告诉 Mac 当前是哪一个窗口。你在同一个窗口里从一个人切到另一个人，SayIt 可能看不出来。
-
-[查看 v11 发布说明和测试范围](https://github.com/Zh-Murphy/SayIt/releases/tag/v11)
-
-## 跟原版 SayIt 有什么不同
-
-[原版 SayIt 0.2.7](https://github.com/crosswk/SayIt/tree/905125dff08545f5147a3fdab92ee5226905bfc7) 已经能按住说话、免提听写、把文字填进输入框，也有离线识别、热词、历史记录、按软件设置写作规则和 AI 改写。
-
-**Murphy 在本地版加了这些功能**
-
-- 开始说话时不用先找输入框。停录前再选地方，也能只转成文字，等会儿再贴。
-- 选中哪几个字就改哪几个字。想让 AI 帮你改整段话，可以单独打开“语音指令改写”。
-- 说一个短语就能填一整段回复。还能从历史、导入的文件和反复改过的错词里学常用写法。
-- 打开历史后，先保存听出来的原文，再整理文字。即使粘贴失败，结果也能留下来。
-- Intel 和 M 系列 Mac 用同一个安装包，装好就有离线听写功能。
-
-**本地版去掉或关掉了什么**
-
-- 不用官方服务器转文字，不把录音、纠错内容、设备编号或使用统计发给官方。
-- 关掉了云端 AI、联网搜索、在线反馈、云盘同步、自动检查更新和诊断日志。以后想更新，请到[下载页](https://github.com/Zh-Murphy/SayIt/releases)查看。
-- 还想用 AI 整理、翻译或提问？需要先在自己的 Mac 上装好并设置 AI 服务。只想说话打字，跳过这一步就行。
-
-## 我的录音和文字会留在哪里？
-
-第一次安装时，保存录音、历史记录、本机统计和读取光标附近文字都默认关闭。录音和文字可以分开选要不要留。更新会沿用之前的设置。
-
-打开“听写纠错”后，软件只跟踪刚贴进去的那段话，最长 90 秒。换了输入框或找不到那段话，就会停止。你在三次不同的听写里把同一个短词改成相同写法后，它才可能自动替换。你自己设的替换规则优先。
-
-听写可以断网用。主动下载其他模型时，下载网站能看到你的网络地址。文字贴到微信或网页后，怎么保存由那个软件决定。分享词典、历史或备份之前，请先检查有没有私人内容。
-
-<details>
-<summary>想导入旧记录，或者想知道软件怎么学词？</summary>
-
-在“本机学习”里先预览文件，再选择哪一列是原文、哪一列是改好的文字。可以导入普通文本、表格（CSV、TSV）、JSON、JSONL、字幕（SRT、VTT）和本机能读取的音频。清空导入内容不会删除听写历史。原文件请自己留一份。
-
-软件会整理常用词和替换规则，不会重新训练语音模型。保存的记录没有固定条数上限。Fun-ASR Nano 每次最多参考 24 个词，总长不超过 240 个 UTF-8 字节。
-
-</details>
-
-## 项目和反馈
-
-本地版由 **Murphy** 维护。原版作者为 Liu Qianglong 和 Claude。代码继续使用 [AGPL-3.0](LICENSE)。[模型来源和许可](NOTICE.md) · [版本管理](RELEASING.md) · [过去的改动](CHANGELOG.md)
-
-如果它帮你少敲了不少字，欢迎在 GitHub 点 **Star**。遇到问题，请在 [Issues](https://github.com/Zh-Murphy/SayIt/issues) 写下系统版本、用的哪个软件、按了什么键和发生了什么。请用编的例子，别贴私人聊天或录音。
-
-<details>
-<summary>开发者怎样从源码做出安装包</summary>
-
-## 构建和更新
-
-准备 Xcode 命令行工具、macOS SDK、Rust、Python 3、CMake 和 Node.js。首次获取依赖和模型需要联网。源码包不包含模型权重，构建脚本会下载并校验。模型另遵循 [FunASR 许可](licenses/FunASR-MODEL_LICENSE.txt)。
-
-```zsh
-python3 check-release.py v11
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-(cd client && npm ci --no-audit --no-fund --ignore-scripts && npm test -- --maxWorkers=4)
-(cd client/src-tauri && cargo fetch --locked --target aarch64-apple-darwin --target x86_64-apple-darwin)
-zsh build-universal.zsh
-zsh package-public.zsh
+```sh
+git clone --single-branch --branch archive/ios-rime-1.4.2 https://github.com/Zh-Murphy/SayIt.git
+cd SayIt/ios
+bash build-app.sh
 ```
 
-构建产物写入 client/src-tauri/target/universal-apple-darwin/release/bundle/macos，DMG 写入 release。旧脚本 rebuild-local.zsh 仅供本机单架构构建，verify-upgrade.zsh 用于检查旧安装的签名兼容性。更新前请保留原安装包和数据备份。
+脚本生成包含主程序和键盘扩展的 Xcode 工程，编译未签名设备包。通用拼音数据由固定版本的上游源码构建。默认包含 SenseVoice Small，可通过 `SHENGJIAN_NANO` 指定匹配的 Fun-ASR Nano 模型。真机安装需自己的开发团队、唯一的 `SAYIT_BASE_ID` 和对应的共享容器。请先阅读[构建和续签说明](ios/README.md#构建和续签)，不要对在用的 App 直接运行续签脚本。
 
-</details>
+配套 Mac 源码位于 [client](client)，依赖 [ios/Shared](ios/Shared) 中的通信代码。安装 Rust、Node.js 和 Xcode 后，回到仓库根目录执行以下命令。
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+(cd client && npm ci --no-audit --no-fund --ignore-scripts)
+(cd client/src-tauri && cargo fetch --locked --target aarch64-apple-darwin --target x86_64-apple-darwin)
+zsh build-universal.zsh
+```
+
+## 验证范围
+
+本次归档通过了 Xcode 工程生成、Swift 语法检查、同步事务、1,440 组键位布局和选区计算测试。尚未从干净环境完整构建并在手机验收此归档。选区计算通过不代表能在其他 App 中显示系统选区。键盘内直接录音、触感反馈与各宿主输入框的兼容性仍有限。此分支没有发布安装包。
+
+## 许可与归属
+
+Murphy 于 2026-12-21 整理此修改版。应用基于 [crosswk/SayIt](https://github.com/crosswk/SayIt/tree/905125dff08545f5147a3fdab92ee5226905bfc7)，沿用 [GNU AGPL v3](LICENSE)。上游版权声明保留。模型权重、词库与第三方组件分别适用其自身条款，详见 [NOTICE.md](NOTICE.md)。

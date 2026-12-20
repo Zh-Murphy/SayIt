@@ -3578,7 +3578,7 @@ dependencies = [
 
 [[package]]
 name = "sayit"
-version = "11.0.0"
+version = "13.0.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3590,6 +3590,7 @@ dependencies = [
  "objc2",
  "objc2-foundation",
  "once_cell",
+ "plist",
  "regex",
  "reqwest 0.12.28",
  "rusqlite",

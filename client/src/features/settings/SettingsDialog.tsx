@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Settings, User, Stethoscope, Palette, X } from 'lucide-react'
+import { Settings, User, Stethoscope, Smartphone, Palette, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useBackdropDismiss } from '@/hooks/useBackdropDismiss'
 import GeneralSettingsPage from './GeneralSettingsPage'
@@ -10,7 +10,9 @@ import DiagnosticsPage from './DiagnosticsPage'
 import type { TranslationKey } from '@/i18n'
 import { useT } from '@/i18n/useT'
 
-type SettingsView = 'general' | 'appearance' | 'personalization' | 'diagnostics'
+const PhoneLink = lazy(() => import('@/components/PhoneLink').then(({ PhoneLink }) => ({ default: PhoneLink })))
+
+type SettingsView = 'phone' | 'general' | 'appearance' | 'personalization' | 'diagnostics'
 
 interface SettingsMenuItem {
   id: SettingsView
@@ -20,6 +22,7 @@ interface SettingsMenuItem {
 
 const menuItems: SettingsMenuItem[] = [
   { id: 'general', icon: Settings, labelKey: 'settingsNav.general' },
+  { id: 'phone', icon: Smartphone, labelKey: 'settingsNav.phone' },
   { id: 'appearance', icon: Palette, labelKey: 'settingsNav.appearance' },
   { id: 'personalization', icon: User, labelKey: 'settingsNav.personalization' },
   { id: 'diagnostics', icon: Stethoscope, labelKey: 'settingsNav.diagnostics' },
@@ -79,6 +82,7 @@ export default function SettingsDialog() {
         {/* 右侧内容区 */}
         <div className="custom-scrollbar flex-1 overflow-y-auto">
           {activeView === 'general' && <GeneralSettingsPage />}
+          {activeView === 'phone' && <Suspense fallback={<div role="status" className="p-6">…</div>}><PhoneLink /></Suspense>}
           {activeView === 'appearance' && <AppearancePage />}
           {activeView === 'personalization' && <PersonalizationPage />}
           {activeView === 'diagnostics' && <DiagnosticsPage />}

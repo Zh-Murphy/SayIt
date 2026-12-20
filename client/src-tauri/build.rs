@@ -31,6 +31,17 @@ fn main() {
         .arg(&obj).status().unwrap().success());
     println!("cargo:rustc-link-arg={}",obj.display());
     println!("cargo:rustc-link-lib=framework=ServiceManagement");
+    let swift = out.join("mac_bridge.o");
+    let sources = ["../../ios/Shared/Link.swift","../../ios/Shared/MacBridge.swift"];
+    for src in sources { println!("cargo:rerun-if-changed={src}"); }
+    assert!(std::process::Command::new("xcrun").args(["--sdk","macosx","swiftc","-parse-as-library","-target",&format!("{arch}-apple-macos14.0"),"-O","-whole-module-optimization","-emit-object","-module-cache-path"])
+        .arg(out.join("SwiftCache")).args(sources).arg("-o").arg(&swift).status().unwrap().success());
+    let compiler=std::process::Command::new("xcrun").args(["--find","swiftc"]).output().unwrap();
+    let toolchain=PathBuf::from(String::from_utf8(compiler.stdout).unwrap().trim());
+    println!("cargo:rustc-link-search=native={}", toolchain.parent().unwrap().parent().unwrap().join("lib/swift/macosx").display());
+    println!("cargo:rustc-link-search=native=/usr/lib/swift");
+    println!("cargo:rustc-link-arg={}", swift.display());
+    println!("cargo:rustc-link-arg=-Wl,-rpath,/usr/lib/swift");
     tauri_build::build();
 }
 
