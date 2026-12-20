@@ -16,3 +16,4 @@ dist/
 *.log
 *.wav
 sayit-settings*
+/release/

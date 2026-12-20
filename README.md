@@ -1,12 +1,16 @@
-# SayIt Local · Intel Mac 本地语音输入
+# SayIt Local · Mac 本地语音输入
 
 **在桌面开始说，点进聊天框，再按一次快捷键。文字就写在停下时的光标处。**
 
-Offline voice typing for Intel Macs · v09 · macOS 14+ · AGPL-3.0
+Offline voice typing for Intel & Apple silicon · v10 · macOS 14+ · AGPL-3.0
 
 基于 [crosswk/SayIt v0.2.7](https://github.com/crosswk/SayIt/tree/905125dff08545f5147a3fdab92ee5226905bfc7/client) 的独立社区版本，由 **Murphy** 维护。原作者 Liu Qianglong、Claude。沿用 [AGPL-3.0](LICENSE)。
 
-> 本仓库提供 Intel Mac 源码，暂无安装包。M 系列 Mac 尚未验证，原生版请查看 [上游 SayIt](https://github.com/crosswk/SayIt)。
+**[下载 macOS 通用安装包 · v10](https://github.com/Zh-Murphy/SayIt/releases/download/v10/SayIt-Local-macOS-Universal-v10.dmg)**　[源码与 SHA-256](https://github.com/Zh-Murphy/SayIt/releases/tag/v10)
+
+一个 DMG 同时包含 Intel 和 Apple 芯片的原生程序，内置 SenseVoice Small。目标系统为 macOS 14 及以上。已在 Intel Mac 构建并核对两个架构，尚未在 M 系列真机验证听写。
+
+> 本版使用临时签名，未经 Apple 公证。macOS 可能拦截首次打开。请先核对下载来源和校验值，确认可信后再按系统提示处理。旧版用户请先备份数据，签名变化可能需要重新授权。
 
 ## 这版有什么不同
 
@@ -20,9 +24,24 @@ Offline voice typing for Intel Macs · v09 · macOS 14+ · AGPL-3.0
 
 [从源码构建](#构建和更新) · [隐私和限制](#隐私和限制) · [版本变化](#改动清单)
 
-如果它让你的 Intel Mac 又多了一个每天都用的功能，欢迎点 **Star**。遇到兼容问题，请在 [Issues](https://github.com/Zh-Murphy/SayIt/issues) 写明 macOS 版本、目标应用和复现步骤，使用虚构示例代替私人录音和原文。
+如果你每天都用 SayIt Local，欢迎点 **Star**。遇到兼容问题，请在 [Issues](https://github.com/Zh-Murphy/SayIt/issues) 写明 macOS 版本、目标应用和复现步骤，使用虚构示例代替私人录音和原文。
 
-## 怎么用
+## 原项目与本地版的分工
+
+[上游功能说明](https://github.com/crosswk/SayIt/blob/905125dff08545f5147a3fdab92ee5226905bfc7/README.md)记录了原始能力。下表以该版本为准，不代表上游最新状态。
+
+| 场景 | SayIt 0.2.7 已有 | Murphy 在 SayIt Local 的改动 |
+| --- | --- | --- |
+| 听写 | 免提、按住说话、悬浮录音提示、光标输入 | 停录时锁定目标，插入前复核位置。新增只转写和补粘贴，长按防重复。 |
+| 编辑 | 上下文感知、选中文字后用 AI 改写 | 普通听写直接替换选区，句中补字减少标点。语音指令改写独立开关。 |
+| 词典 | 热词、文本替换、按应用配置整理规则 | 结合历史、导入和重复纠正提取用词，新增场景词表和可展开的快捷短语。 |
+| 历史 | 本机记录、录音回看和重新识别 | 开启历史后分阶段保存，粘贴失败也能找回识别原文。 |
+| 模型与服务 | 可选本地 GGUF、云端识别、翻译和 AI 问答 | 面向 Mac 的本地版，内置离线模型，AI 接口限本机，移除或关闭的服务见下文。 |
+
+## 安装和使用
+
+打开 DMG，将 SayIt Local 拖入 Applications。首次使用按提示授予麦克风和辅助功能权限。按需开启历史和本机学习。
+
 
 - 把应用放进“应用程序”，允许麦克风和辅助功能，在设置里选择免提或按住说话快捷键。关掉窗口后仍能从菜单栏使用。
 - 免提第一次按键开始录音，第二次按键确定输入位置。也可以从桌面开始，点进聊天框后再停止。按住说话则以松开时的位置为准。
@@ -32,6 +51,11 @@ Offline voice typing for Intel Macs · v09 · macOS 14+ · AGPL-3.0
 - 在“词典 → 快捷短语”给长文本设置一个触发词。单独说出“客户跟进”可展开为预先保存的回复。在一句话里提到触发词不会展开。支持多行、粗体、斜体、列表和网页链接，格式由目标应用决定。
 
 ## 改动清单
+
+### v10 通用 Mac 版
+
+同一安装包内包含 arm64 和 x86_64。修正麦克风和登录启动组件的交叉编译目标，更新关于页及发布检查。应用版本 10.0.0，构建号 10。[版本管理](RELEASING.md) · [署名与模型许可](NOTICE.md)
+
 
 ### v09 快捷键按下触发
 
@@ -71,19 +95,15 @@ Offline voice typing for Intel Macs · v09 · macOS 14+ · AGPL-3.0
 
 ## 构建和更新
 
-在 Intel Mac 上准备 Xcode 命令行工具、macOS SDK、Rust、CMake 和 Node.js。部署目标为 macOS 14.0，验收环境为 Intel macOS 26.7.3。模型权重单独下载并校验 SHA-256，仓库仅保留上游两段测试音频，不含个人数据库、录音、开发证书或私钥。首次获取依赖需要联网。
+准备 Xcode 命令行工具、macOS SDK、Rust、Python 3、CMake 和 Node.js。首次获取依赖和模型需要联网。源码包不包含模型权重，构建脚本会下载并校验。模型另遵循 [FunASR 许可](licenses/FunASR-MODEL_LICENSE.txt)。
 
 ```zsh
-zsh prepare-model.zsh
-cd client
-npm ci --no-audit --no-fund --ignore-scripts
-(cd src-tauri && cargo fetch --locked --target x86_64-apple-darwin)
-npm test -- --maxWorkers=6
-node_modules/.bin/tsc --noEmit
-cd ..
-export APPLE_SIGNING_IDENTITY="-"  # 首次本机试用。升级时改用原有签名身份
-zsh rebuild-local.zsh
-zsh verify-upgrade.zsh "client/src-tauri/target/release/bundle/macos/SayIt Local.app"
+python3 check-release.py v10
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+(cd client && npm ci --no-audit --no-fund --ignore-scripts && npm test -- --maxWorkers=4)
+(cd client/src-tauri && cargo fetch --locked --target aarch64-apple-darwin --target x86_64-apple-darwin)
+zsh build-universal.zsh
+zsh package-public.zsh
 ```
 
-最后一行只用于已有安装的更新。先核对新包符合已安装版本的签名要求，再退出旧版并在原位置替换。签名不匹配时停止。更换签名可能触发系统重新授权。本机开发签名未公证，公开分发前需另行准备发行签名和公证，并核对第三方模型许可。
+构建产物写入 client/src-tauri/target/universal-apple-darwin/release/bundle/macos，DMG 写入 release。旧脚本 rebuild-local.zsh 仅供本机单架构构建，verify-upgrade.zsh 用于检查旧安装的签名兼容性。更新前请保留原安装包和数据备份。

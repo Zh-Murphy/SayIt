@@ -1,6 +1,6 @@
 {
   "productName": "SayIt Local",
-  "version": "0.2.7",
+  "version": "10.0.0",
   "identifier": "local.sayit.intel.offline",
   "build": {
     "frontendDist": "../dist",

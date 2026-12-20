@@ -119,7 +119,7 @@ export default function Home() {
       </p>
 
       <div className="mb-6 rounded-xl border bg-card p-5">
-        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-semibold">SayIt Local · Intel v09</h2>
+        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-semibold">SayIt Local · macOS v10</h2>
           <span className="text-sm text-muted-foreground">{getLocale()==='en'?'On-device recognition':'本机识别'}</span></div>
         <p className="text-sm text-muted-foreground">{getLocale()==='en'?'Close this window to keep dictating from the menu bar. Quit from the menu bar icon.':'关窗后可以继续用快捷键听写。要退出，请使用菜单栏图标。'}</p>
         <div className="mt-4"><MacPermissionsPanel compact/></div>

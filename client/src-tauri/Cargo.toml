@@ -1,6 +1,6 @@
 [package]
 name = "sayit"
-version = "0.2.7"
+version = "10.0.0"
 authors = ["Liu Qianglong", "Claude", "Murphy"]
 edition = "2021"
 

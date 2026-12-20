@@ -8,11 +8,17 @@ fn main() {
     stage_transcribe_runtime_libs();
     link_clang_runtime_on_macos();
 
+    // Compile both Objective-C helpers for the Cargo target, not the build host.
+    let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").unwrap().as_str() {
+        "aarch64" => "arm64",
+        "x86_64" => "x86_64",
+        other => panic!("Unsupported Mac architecture: {other}"),
+    };
     println!("cargo:rerun-if-changed=src/native_mic.m");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let obj = out.join("native_mic.o");
     assert!(std::process::Command::new("clang")
-        .args(["-fobjc-arc","-fblocks","-mmacosx-version-min=14.0","-c","src/native_mic.m","-o"])
+        .args(["-arch", arch, "-fobjc-arc","-fblocks","-mmacosx-version-min=14.0","-c","src/native_mic.m","-o"])
         .arg(&obj).status().unwrap().success());
     println!("cargo:rustc-link-arg={}",obj.display());
     println!("cargo:rustc-link-lib=framework=AVFoundation");
@@ -21,7 +27,7 @@ fn main() {
     let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let obj = out.join("login_item.o");
     assert!(std::process::Command::new("clang")
-        .args(["-fobjc-arc","-fblocks","-mmacosx-version-min=14.0","-c","src/login_item.m","-o"])
+        .args(["-arch", arch, "-fobjc-arc","-fblocks","-mmacosx-version-min=14.0","-c","src/login_item.m","-o"])
         .arg(&obj).status().unwrap().success());
     println!("cargo:rustc-link-arg={}",obj.display());
     println!("cargo:rustc-link-lib=framework=ServiceManagement");

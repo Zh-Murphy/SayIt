@@ -18,11 +18,11 @@ export default function About(){
             <img src={appIcon} alt="SayIt" className="h-16 w-16 rounded-2xl" />
             <div>
               <h2 className="text-2xl font-bold tracking-tight" style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 800 }}>
-                SayIt
+                SayIt Local
               </h2>
               <p className="text-sm text-muted-foreground">{t('about.tagline')}</p>
-          <p className="mt-4 text-sm text-muted-foreground">Intel v09 · Murphy · SayIt {currentVersion} · AGPL-3.0 · Liu Qianglong &amp; Claude</p>
-          <p className="mt-2 text-sm text-muted-foreground">github.com/crosswk/SayIt</p>
+          <p className="mt-4 text-sm text-muted-foreground">v10 ({currentVersion}) · Murphy · AGPL-3.0</p>
+          <p className="mt-2 text-sm text-muted-foreground">github.com/Zh-Murphy/SayIt<br />Upstream · crosswk/SayIt 0.2.7 · Liu Qianglong &amp; Claude</p>
           </div></div>
 
           {/* 本次更新 */}
