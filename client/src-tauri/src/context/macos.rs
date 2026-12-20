@@ -64,6 +64,10 @@ pub fn capture_context_with_text(reason: &str, include_text_context: bool) -> Ap
     }
 
     let Some(focused) = app_element.attr_element("AXFocusedUIElement") else {
+        if reason=="recording_stop" {
+            ctx.is_password=crate::platform::macos::permissions::secure_input_enabled();
+            ctx.stop_token=crate::stop_target::remember(app.pid,&app_element,None,None);
+        }
         give_up(&mut ctx, "no_focused_element");
         return ctx;
     };
@@ -103,9 +107,9 @@ pub fn capture_context_with_text(reason: &str, include_text_context: bool) -> Ap
             ctx.text_context_diag = Some(text_diag(result, depth, text_started));
         }
     }
-    if reason=="recording_stop" && !ctx.is_password && ctx.is_enabled {
+    if reason=="recording_stop" && !ctx.is_password {
         ctx.scene_hint=crate::stop_target::hint(&focused).map(str::to_string);
-        ctx.stop_token=crate::stop_target::remember(app.pid,focused,selection);
+        ctx.stop_token=crate::stop_target::remember(app.pid,&app_element,Some(focused),selection);
     }
     ctx
 }

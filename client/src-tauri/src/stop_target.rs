@@ -9,7 +9,7 @@ struct Pin {
     id:u64,
     born:Instant,
     pid:i32,
-    field:AxElement,
+    field:Option<AxElement>,
     window:Option<AxElement>,
     selection:Option<CFRange>,
 }
@@ -24,12 +24,21 @@ pub fn secure(field:&AxElement)->bool {
         })
 }
 
-pub fn remember(pid:i32, field:AxElement, selection:Option<CFRange>)->Option<u64>{
-    if secure(&field) || field.pid()!=Some(pid) {return None}
+// Ordinary Paste is a window command. A text range, when exposed, also
+// protects the original selection. Opaque controls often rebuild AX nodes.
+pub fn remember(pid:i32, app:&AxElement, field:Option<AxElement>, selection:Option<CFRange>)->Option<u64>{
+    if pid<=0 || permissions::secure_input_enabled() || field.as_ref().is_some_and(secure){return None}
+    let window=app.attr_element("AXFocusedWindow")
+        .or_else(||field.as_ref()?.attr_element("AXWindow"));
+    if window.is_none() && field.is_none(){return None}
     let id=NEXT.fetch_add(1,Ordering::Relaxed);
-    let window=field.attr_element("AXWindow");
     LAST.with(|cell|cell.replace(Some(Pin{id,born:Instant::now(),pid,field,window,selection})));
     Some(id)
+}
+fn matches_target(window:Option<bool>,field:Option<bool>,range:Option<bool>,blocked:bool)->bool{
+    if blocked || window==Some(false) {return false}
+    if let Some(unchanged)=range {return unchanged && field==Some(true)}
+    window==Some(true) || field==Some(true)
 }
 pub fn valid(id:u64,pid:i32)->bool{
     LAST.with(|cell|{
@@ -38,14 +47,25 @@ pub fn valid(id:u64,pid:i32)->bool{
         if pin.id!=id || pin.pid!=pid || pin.born.elapsed()>Duration::from_secs(180){return false}
         let Some(app)=AxElement::application(pid) else{return false};
         app.set_timeout(0.06);
-        let Some(field)=app.attr_element("AXFocusedUIElement") else{return false};
-        field.set_timeout(0.06);
-        if !same(&field,&pin.field) || secure(&field) || field.attr_bool("AXEnabled")==Some(false){return false}
-        if let Some(window)=&pin.window {
-            if !field.attr_element("AXWindow").is_some_and(|w|same(window,&w)){return false}
-        }
-        pin.selection==field.attr_range("AXSelectedTextRange")
+        let field=app.attr_element("AXFocusedUIElement");
+        if let Some(f)=&field {f.set_timeout(0.06)}
+        let window=pin.window.as_ref().map(|w|app.attr_element("AXFocusedWindow")
+            .or_else(||field.as_ref()?.attr_element("AXWindow")).is_some_and(|now|same(w,&now)));
+        let control=pin.field.as_ref().map(|old|field.as_ref().is_some_and(|now|same(old,now)));
+        let range=pin.selection.map(|old|field.as_ref().and_then(|f|f.attr_range("AXSelectedTextRange"))==Some(old));
+        matches_target(window,control,range,permissions::secure_input_enabled() || field.as_ref().is_some_and(secure))
     })
+}
+#[test]
+fn paste_window_cases(){
+    assert!(matches_target(Some(true),None,None,false)); // canvas
+    assert!(matches_target(Some(true),Some(false),None,false)); // rebuilt web view
+    assert!(matches_target(None,Some(true),Some(true),false)); // rename
+    assert!(!matches_target(Some(false),Some(true),None,false));
+    assert!(!matches_target(Some(true),Some(true),Some(false),false));
+    assert!(!matches_target(Some(true),Some(false),Some(true),false));
+    assert!(!matches_target(Some(true),None,None,true));
+    assert!(!matches_target(None,None,None,false));
 }
 // Reduce UI labels to a category here. Never pass the window title or an AX value.
 fn classify(s:&str)->Option<&'static str>{

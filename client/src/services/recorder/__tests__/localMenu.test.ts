@@ -44,3 +44,16 @@ it('no audio if native authorization fails',async()=>{
   await stopBackgroundMic()
   expect(invoke).toHaveBeenCalledTimes(1)
 })
+
+it('sends one native paste to a pinned window even without caret or text control',async()=>{
+  const paste=new PasteService()
+  const target={...focus,recheckFocus:false,hasCaret:false,stopToken:55,gate:'no_signal'}
+  vi.spyOn(paste,'getProbeResult').mockResolvedValue({...focus,editable:false})
+  vi.spyOn(paste,'pasteText').mockResolvedValue({ok:true,strategy:'cmd_v'})
+  const status=await new InsertionController(paste).insert('test',{runId:1,probeResult:target,finalReceivedAt:0,
+    protectClipboard:true,isCurrent:()=>true,waitForModifierRelease:async()=>{},beforeIrreversiblePaste:async()=>{}})
+  expect(paste.getProbeResult).not.toHaveBeenCalled()
+  expect(paste.pasteText).toHaveBeenCalledTimes(1)
+  expect(paste.pasteText).toHaveBeenCalledWith('test',target,true)
+  expect(status.kind).toBe('inserted')
+})

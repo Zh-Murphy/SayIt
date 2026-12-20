@@ -1,12 +1,14 @@
 # SayIt Local · Mac 本地语音输入
 
-**在桌面开始说，点进聊天框，再按一次快捷键。文字就写在停下时的光标处。**
+**在桌面开始说，点进聊天框，再按一次快捷键。SayIt 会向停录时激活的窗口发送一次 ⌘V。**
 
-Offline voice typing for Intel & Apple silicon · v10 · macOS 14+ · AGPL-3.0
+Offline voice typing for Intel & Apple silicon · v11 · macOS 14+ · AGPL-3.0
 
 基于 [crosswk/SayIt v0.2.7](https://github.com/crosswk/SayIt/tree/905125dff08545f5147a3fdab92ee5226905bfc7/client) 的独立社区版本，由 **Murphy** 维护。原作者 Liu Qianglong、Claude。沿用 [AGPL-3.0](LICENSE)。
 
-**[下载 macOS 通用安装包 · v10](https://github.com/Zh-Murphy/SayIt/releases/download/v10/SayIt-Local-macOS-Universal-v10.dmg)**　[源码与 SHA-256](https://github.com/Zh-Murphy/SayIt/releases/tag/v10)
+**[下载 macOS 通用安装包 · v11](https://github.com/Zh-Murphy/SayIt/releases/download/v11/SayIt-Local-macOS-Universal-v11.dmg)**　[源码与 SHA-256](https://github.com/Zh-Murphy/SayIt/releases/tag/v11)
+
+**v11 修复了转写完成却没发出粘贴指令的问题。** 微信、浏览器、访达重命名框和画布有时不会向 macOS 报告文字光标。只要能确认目标，SayIt 现在也会尝试粘贴。是否接收文字取决于目标应用。
 
 一个 DMG 同时包含 Intel 和 Apple 芯片的原生程序，内置 SenseVoice Small。目标系统为 macOS 14 及以上。已在 Intel Mac 构建并核对两个架构，尚未在 M 系列真机验证听写。
 
@@ -51,6 +53,15 @@ Offline voice typing for Intel & Apple silicon · v10 · macOS 14+ · AGPL-3.0
 - 在“词典 → 快捷短语”给长文本设置一个触发词。单独说出“客户跟进”可展开为预先保存的回复。在一句话里提到触发词不会展开。支持多行、粗体、斜体、列表和网页链接，格式由目标应用决定。
 
 ## 改动清单
+
+### v11 无光标时也尝试粘贴
+
+应用版本 11.0.0，构建号 11。[完整发布说明](https://github.com/Zh-Murphy/SayIt/releases/tag/v11)
+
+- 以前，系统没找到可编辑控件，或粘贴前再次探测时控件发生变化，SayIt 就可能拦下转写。现在可用停录时的活动窗口确认目标，补粘贴则以按下快捷键时的窗口为准。
+- 目标没有提供文字范围时，即使它重新创建了控件，只要能核对同一窗口，也会尝试发送一次 ⌘V。不会自动重试，以免重复输入。
+- 若系统提供了选区，仍会核对控件和范围。检测到密码框、安全输入、窗口切换、选区变化或无法确认目标时，不会自动粘贴。
+- 无光标时只能核对窗口，无法保证同一窗口内的聊天对象或标签页没有变化。建议等粘贴完成再切换会话。目标应用不接受粘贴时，可点进输入框后按 ⌃⌘V 补粘贴（默认快捷键）。
 
 ### v10 通用 Mac 版
 
@@ -98,7 +109,7 @@ Offline voice typing for Intel & Apple silicon · v10 · macOS 14+ · AGPL-3.0
 准备 Xcode 命令行工具、macOS SDK、Rust、Python 3、CMake 和 Node.js。首次获取依赖和模型需要联网。源码包不包含模型权重，构建脚本会下载并校验。模型另遵循 [FunASR 许可](licenses/FunASR-MODEL_LICENSE.txt)。
 
 ```zsh
-python3 check-release.py v10
+python3 check-release.py v11
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 (cd client && npm ci --no-audit --no-fund --ignore-scripts && npm test -- --maxWorkers=4)
 (cd client/src-tauri && cargo fetch --locked --target aarch64-apple-darwin --target x86_64-apple-darwin)

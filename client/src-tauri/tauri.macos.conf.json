@@ -29,7 +29,7 @@
       "icons/icon.png"
     ],
     "macOS": {
-      "bundleVersion": "10",
+      "bundleVersion": "11",
       "minimumSystemVersion": "14.0",
       "hardenedRuntime": true,
       "entitlements": "Entitlements.plist",

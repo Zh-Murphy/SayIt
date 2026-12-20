@@ -104,7 +104,12 @@ pub fn get_recording_context(
     #[cfg(target_os="macos")]
     if final_target==Some(true) {
         probe["stopToken"]=serde_json::json!(ctx.stop_token);
-        if ctx.stop_token.is_none() {probe["editable"]=false.into(); probe["recheckFocus"]=false.into();}
+        // Native paste checks the saved destination before and after writing
+        // the clipboard. AX editability is not a prerequisite for Cmd+V.
+        let allowed=ctx.stop_token.is_some() && !ctx.is_password;
+        probe["editable"]=allowed.into();
+        probe["recheckFocus"]=false.into();
+        if allowed {probe["verdict"]="window_paste".into();}
     }
 
     Ok(serde_json::json!({
